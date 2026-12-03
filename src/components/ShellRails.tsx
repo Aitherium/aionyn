@@ -18,9 +18,14 @@ export const PRIMARY_NAV = [
 
 export const ECOSYSTEM_LINKS = [
   { name: 'openAW', note: 'SSO ↗', href: OPENAW_SSO_URL },
-  { name: 'Eusyra', note: '↗', href: 'https://eusyra.aitherium.com/creators' },
+  { name: 'Developers', note: '↗', href: 'https://developer.aitherium.com/' },
+  { name: 'Field Partners', note: '↗', href: 'https://www.openaw.org/partners' },
+  { name: 'OccupySaaS', note: '↗', href: 'https://www.openaw.org/s/occupysaas' },
+  { name: 'ShadowBroker', note: '↗', href: 'https://shadowbroker.aitherium.com/' },
+  { name: 'Wesyn', note: '↗', href: 'https://wesyn.aitherium.com/' },
+  { name: 'Eusyra', note: '↗', href: 'https://eusyra.com/' },
   { name: 'Spaces', note: '↗', href: 'https://aitherium.com/spaces/' },
-  { name: 'Shop', note: '↗', href: 'https://shop.aitherium.com/packs' },
+  { name: 'Shop', note: '↗', href: 'https://aitherium.com/shop/' },
   { name: 'GitHub', note: '↗', href: 'https://github.com/Aitherium/aionyn' },
 ] as const
 

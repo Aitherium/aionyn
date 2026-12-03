@@ -132,7 +132,7 @@ describe('Account › Billing & Packs', () => {
     expect(t).toContain('A-0001')
     expect(t).toContain('Canvas')
     expect(container.querySelector('table[aria-label="Order history"]')).not.toBeNull()
-    expect(container.innerHTML).toContain('https://shop.aitherium.com/packs')
+    expect(container.innerHTML).toContain('https://aitherium.com/shop/')
     expect(container.innerHTML).toContain('https://invoice.stripe.com/i/x')
   })
 

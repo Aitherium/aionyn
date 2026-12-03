@@ -71,11 +71,17 @@ describe('Account signed out', () => {
 
   it('services overview names what one account unlocks', async () => {
     const { container } = await render('', null, routeFetch({}))
-    for (const name of ['openAW', 'Eusyra Studio', 'Aither Spaces', 'Relay chat', 'Shop', 'AitherOS workspace']) {
+    for (const name of ['openAW', 'Aitherium Developers', 'Field Partners', 'OccupySaaS', 'ShadowBroker', 'Wesyn', 'Eusyra Studio', 'Aither Spaces', 'Relay chat', 'Shop', 'AitherOS workspace']) {
       expect(container.textContent).toContain(name)
     }
     expect(container.innerHTML).toContain('https://www.openaw.org/auth/aitherium/start')
-    expect(container.innerHTML).toContain('https://shop.aitherium.com/packs')
+    expect(container.innerHTML).toContain('https://aitherium.com/shop/')
+    expect(container.innerHTML).toContain('https://eusyra.com/')
+    expect(container.innerHTML).toContain('https://developer.aitherium.com/')
+    expect(container.innerHTML).toContain('https://www.openaw.org/partners')
+    expect(container.innerHTML).toContain('https://www.openaw.org/s/occupysaas')
+    expect(container.innerHTML).not.toContain('https://shop.aitherium.com/packs')
+    expect(container.innerHTML).not.toContain('https://eusyra.aitherium.com/creators')
   })
 
   it('security overview links password/passkey changes to the first-party IdP', async () => {
@@ -90,7 +96,7 @@ describe('Account signed out', () => {
 const SERVICES = {
   services: [
     { key: 'openaw', name: 'openAW', line: 'Hub', url: 'https://openaw.org', status: 'active', price: '', always: false, action: 'Deactivate' },
-    { key: 'eusyra', name: 'Eusyra Studio', line: 'Studio', url: 'https://eusyra.aitherium.com', status: 'inactive', price: '$5', always: false, action: 'Activate' },
+    { key: 'eusyra', name: 'Eusyra Studio', line: 'Studio', url: 'https://eusyra.com/', status: 'inactive', price: '$5', always: false, action: 'Activate' },
   ],
   bundles: [{ key: 'all', name: 'Everything', line: 'All of it', services: ['openaw', 'eusyra'], price: '', status: 'inactive' }],
 }

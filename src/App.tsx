@@ -51,9 +51,13 @@ export const FAMILY_SITES: ReadonlyArray<readonly [string, string]> = [
   ['aitherium.com', 'https://aitherium.com/'],
   ['aitherium.org', 'https://aitherium.org/'],
   ['openaw.org', OPENAW_SSO_URL],
-  ['wesyn.org', 'https://wesyn.org/'],
-  ['eusyra studio', 'https://eusyra.aitherium.com/creators'],
-  ['shop', 'https://shop.aitherium.com/packs'],
+  ['developers', 'https://developer.aitherium.com/'],
+  ['partners', 'https://www.openaw.org/partners'],
+  ['occupysaas', 'https://www.openaw.org/s/occupysaas'],
+  ['wesyn', 'https://wesyn.aitherium.com/'],
+  ['eusyra studio', 'https://eusyra.com/'],
+  ['shop', 'https://aitherium.com/shop/'],
+  ['shadowbroker', 'https://shadowbroker.aitherium.com/'],
   ['awpack', 'https://aitherium.github.io/awpack/'],
 ]
 

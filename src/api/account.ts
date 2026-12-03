@@ -9,7 +9,7 @@
 type Fetch = typeof fetch
 
 export const ACCOUNT_PREFIX = '/api/aionyn/account'
-export const SHOP_PACKS_URL = 'https://shop.aitherium.com/packs'
+export const SHOP_PACKS_URL = 'https://aitherium.com/shop/'
 
 export type Section = 'ok' | 'unavailable'
 export type Visibility = 'public' | 'friends_only' | 'workspace' | 'private'

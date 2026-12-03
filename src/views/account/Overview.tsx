@@ -12,10 +12,40 @@ export const ECOSYSTEM_SERVICES: ReadonlyArray<{ key: string; name: string; line
     url: OPENAW_SSO_URL,
   },
   {
+    key: 'developer',
+    name: 'Aitherium Developers',
+    line: 'SDK docs, Field Partners & Publishers portal, and signed pack registry.',
+    url: 'https://developer.aitherium.com/',
+  },
+  {
+    key: 'partners',
+    name: 'Field Partners',
+    line: 'Aither Field Partners & SMB Field Kit on openAW with 100% partner retainer retention.',
+    url: 'https://www.openaw.org/partners',
+  },
+  {
+    key: 'occupysaas',
+    name: 'OccupySaaS',
+    line: 'Open-source sovereign SaaS alternatives (SalesCompel, ZeroAuthy, Auto Ontology) on openAW.',
+    url: 'https://www.openaw.org/s/occupysaas',
+  },
+  {
+    key: 'shadowbroker',
+    name: 'ShadowBroker',
+    line: 'Orbital tracking, threat intelligence, and live AitherThreatFeed telemetry.',
+    url: 'https://shadowbroker.aitherium.com/',
+  },
+  {
+    key: 'wesyn',
+    name: 'Wesyn',
+    line: 'Your profile and communities on the open network.',
+    url: 'https://wesyn.aitherium.com/',
+  },
+  {
     key: 'eusyra',
     name: 'Eusyra Studio',
     line: 'Make films, packs, stickers, and music with the studio.',
-    url: 'https://eusyra.aitherium.com/creators',
+    url: 'https://eusyra.com/',
   },
   {
     key: 'spaces',
@@ -33,7 +63,7 @@ export const ECOSYSTEM_SERVICES: ReadonlyArray<{ key: string; name: string; line
     key: 'shop',
     name: 'Shop',
     line: 'Packs, entitlements, and add-ons tied to your account.',
-    url: 'https://shop.aitherium.com/packs',
+    url: 'https://aitherium.com/shop/',
   },
   {
     key: 'aitheros',
