@@ -60,6 +60,7 @@ export function LeftRail({
         <a className="brand-lockup" href="#/">
           <BrandMark size={18} className="brand-mark" />
           <span className="brand-text">Aionyn</span>
+          <span className="brand-tag">VAULT</span>
         </a>
 
         <nav className="rail-nav" aria-label="Sections">
@@ -100,6 +101,8 @@ export function LeftRail({
 
         <div className="rail-util-bar">
           <div className="rail-util-links">
+            <a href="https://www.openaw.org/" target="_blank" rel="noopener noreferrer">openAW ↗</a>
+            <span>·</span>
             <a href="#/people" aria-current={route === '/people' ? 'page' : undefined}>Connections</a>
             <span>·</span>
             <a href="#/import" aria-current={route === '/import' ? 'page' : undefined}>Import</a>
@@ -196,19 +199,22 @@ export function RightRail({
       </section>
 
       <section className="rail-section" aria-label="Aitherium Ecosystem">
-        <div className="rail-head">
-          <h2 className="rail-heading">Ecosystem</h2>
-        </div>
-        <ul className="rail-eco-list">
-          {ECOSYSTEM_LINKS.map(item => (
-            <li key={item.href}>
-              <a className="rail-eco-link" href={item.href} target="_blank" rel="noopener noreferrer">
-                <strong>{item.name}</strong>
-                <span>{item.note}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <details className="rail-eco-fold">
+          <summary className="rail-head">
+            <span className="rail-heading">Ecosystem</span>
+            <span className="mono xs muted">{ECOSYSTEM_LINKS.length} ▾</span>
+          </summary>
+          <ul className="rail-eco-list">
+            {ECOSYSTEM_LINKS.map(item => (
+              <li key={item.href}>
+                <a className="rail-eco-link" href={item.href} target="_blank" rel="noopener noreferrer">
+                  <strong>{item.name}</strong>
+                  <span>{item.note}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
       </section>
     </aside>
   )

@@ -28,7 +28,17 @@ export function ProfileView({ client, username, go, me = '' }: {
     return () => { live = false }
   }, [client, username])
 
-  if (!res) return <div className="empty-state">Loading…</div>
+  if (!res) {
+    return (
+      <section className="stack" aria-label={`Loading profile of ${username}`}>
+        <header className="stream-header">
+          <h1>@{username}</h1>
+          <a className="small dim" href="#/spaces">Spaces</a>
+        </header>
+        <div className="empty-state">Loading…</div>
+      </section>
+    )
+  }
   // A gate other than ok shows ONE line and nothing else about the member.
   if (res.gate !== 'ok') return <p className="gate" role="status">{GATE_TEXT[res.gate]}</p>
   const p = res.profile

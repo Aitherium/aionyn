@@ -18,6 +18,7 @@ export const PROFILE_PLACE: WorldDetail = {
 
 export function Copilot({ world, client, me }: { world: WorldDetail; client: WorldClient; me: string }) {
   const [gpu, setGpu] = useState<boolean | null>(null)
+  const [open, setOpen] = useState(false)
   const [model, setModel] = useState<ModelId>('bonsai-4b')
   const [state, setState] = useState<'off' | 'loading' | 'ready' | 'busy' | 'failed'>('off')
   const [pct, setPct] = useState(0)
@@ -41,7 +42,9 @@ export function Copilot({ world, client, me }: { world: WorldDetail; client: Wor
   const ctxRef = useRef(ctx)
   ctxRef.current = ctx
 
-  useEffect(() => { webgpuAvailable().then(setGpu) }, [])
+  useEffect(() => {
+    webgpuAvailable().then(ok => { setGpu(ok); if (ok) setOpen(true) })
+  }, [])
   useEffect(() => registerWebMcp(WESYN_TOOLS, () => ctxRef.current), [])
   useEffect(() => () => brain.current?.stop(), [])
   useEffect(() => {
@@ -84,61 +87,69 @@ export function Copilot({ world, client, me }: { world: WorldDetail; client: Wor
   }
 
   const mb = MODELS.find(m => m.id === model)?.mb
+  const statusLabel = gpu === false ? 'WebGPU unavailable' : state === 'ready' ? 'Ready' : gpu ? 'On-device' : 'Checking…'
   return (
-    <aside className="pane-section stack-sm copilot" aria-label="Copilot">
-      <h2>Copilot · in-tab Bonsai</h2>
-      <p className="dim small">
-        Runs on your GPU inside this tab, as you (@{me || 'you'}). It reads {world.slug ? 'this world' : 'a world when you open one'} and
-        the OSINT board, and can only <strong>draft</strong> a reply or message: nothing is sent until you click.
-      </p>
-      {gpu === false && <p className="err small">This browser has no usable WebGPU, so the in-tab copilot cannot run here.</p>}
-      {gpu && state !== 'ready' && state !== 'busy' && (
-        <div className="row wrap">
-          <select aria-label="Model" value={model} onChange={e => setModel(e.target.value as ModelId)} disabled={state === 'loading'}>
-            {MODELS.map(m => <option key={m.id} value={m.id}>{m.label} ({m.mb} MB)</option>)}
-          </select>
-          <button className="primary btn-sm" type="button" onClick={load} disabled={state === 'loading'}>
-            {state === 'loading' ? `Loading ${pct}%` : `Load on my GPU (${mb} MB)`}
-          </button>
-        </div>
-      )}
-      {err && <p className="err small">{err}</p>}
-      {turns.length > 0 && (
-        <ol className="turns">
-          {turns.map(t => (
-            <li key={t.id}>
-              <p className="small"><strong>you</strong>: {t.user}</p>
-              {t.steps.map((s, j) => (
-                <p key={j} className="mono muted step">tool {s.tool} {Object.keys(s.args).length ? JSON.stringify(s.args) : ''} → {s.result.slice(0, 140)}</p>
+    <aside className="pane-section copilot" aria-label="Copilot">
+      <details className="copilot-fold" open={open} onToggle={e => setOpen(e.currentTarget.open)}>
+        <summary>
+          <span className="copilot-title">Copilot · in-tab Bonsai</span>
+          <span className="mono xs muted">{statusLabel} ▾</span>
+        </summary>
+        <div className="copilot-body stack-sm">
+          <p className="dim small">
+            Runs on your GPU inside this tab, as you (@{me || 'you'}). It reads {world.slug ? 'this world' : 'a world when you open one'} and
+            the OSINT board, and can only <strong>draft</strong> a reply or message: nothing is sent until you click.
+          </p>
+          {gpu === false && <p className="muted small">Requires a WebGPU-capable browser to run locally in this tab.</p>}
+          {gpu && state !== 'ready' && state !== 'busy' && (
+            <div className="row wrap">
+              <select aria-label="Model" value={model} onChange={e => setModel(e.target.value as ModelId)} disabled={state === 'loading'}>
+                {MODELS.map(m => <option key={m.id} value={m.id}>{m.label} ({m.mb} MB)</option>)}
+              </select>
+              <button className="primary btn-sm" type="button" onClick={load} disabled={state === 'loading'}>
+                {state === 'loading' ? `Loading ${pct}%` : `Load on my GPU (${mb} MB)`}
+              </button>
+            </div>
+          )}
+          {err && <p className="err small">{err}</p>}
+          {turns.length > 0 && (
+            <ol className="turns">
+              {turns.map(t => (
+                <li key={t.id}>
+                  <p className="small"><strong>you</strong>: {t.user}</p>
+                  {t.steps.map((s, j) => (
+                    <p key={j} className="mono muted step">tool {s.tool} {Object.keys(s.args).length ? JSON.stringify(s.args) : ''} → {s.result.slice(0, 140)}</p>
+                  ))}
+                  {t.reply && <p className="answer small">{t.reply}</p>}
+                  {t.error && <p className="err small">{t.error}</p>}
+                  <p className="mono xs muted">{t.reply || t.error ? `${t.by}, on your GPU` : 'thinking…'}</p>
+                </li>
               ))}
-              {t.reply && <p className="answer small">{t.reply}</p>}
-              {t.error && <p className="err small">{t.error}</p>}
-              <p className="mono xs muted">{t.reply || t.error ? `${t.by}, on your GPU` : 'thinking…'}</p>
-            </li>
+            </ol>
+          )}
+          {drafts.map(d => (
+            <div key={d.id} className="draft stack-xs" role="group" aria-label={`Draft: ${d.label}`}>
+              <p className="mono xs muted">Draft · {d.label}</p>
+              <p className="small">{d.text}</p>
+              <div className="row">
+                <button className="primary btn-sm" type="button" onClick={() => send(d)}>{d.kind === 'message' ? 'Send' : 'Post'}</button>
+                <button className="ghost btn-sm" type="button" onClick={() => setDrafts(x => x.filter(y => y.id !== d.id))}>Discard</button>
+              </div>
+            </div>
           ))}
-        </ol>
-      )}
-      {drafts.map(d => (
-        <div key={d.id} className="draft stack-xs" role="group" aria-label={`Draft: ${d.label}`}>
-          <p className="mono xs muted">Draft · {d.label}</p>
-          <p className="small">{d.text}</p>
-          <div className="row">
-            <button className="primary btn-sm" type="button" onClick={() => send(d)}>{d.kind === 'message' ? 'Send' : 'Post'}</button>
-            <button className="ghost btn-sm" type="button" onClick={() => setDrafts(x => x.filter(y => y.id !== d.id))}>Discard</button>
-          </div>
+          {done.map((m, i) => <p key={i} className="ok small" role="status">{m}</p>)}
+          <form className="row" onSubmit={ask}>
+            <input
+              aria-label="Ask the copilot"
+              placeholder={state === 'ready' ? 'Ask about this world…' : 'Load the copilot first'}
+              value={q}
+              onChange={e => setQ(e.target.value)}
+              disabled={state !== 'ready'}
+            />
+            <button className="primary btn-sm" type="submit" disabled={state !== 'ready' || !q.trim()}>Ask</button>
+          </form>
         </div>
-      ))}
-      {done.map((m, i) => <p key={i} className="ok small" role="status">{m}</p>)}
-      <form className="row" onSubmit={ask}>
-        <input
-          aria-label="Ask the copilot"
-          placeholder={state === 'ready' ? 'Ask about this world…' : 'Load the copilot first'}
-          value={q}
-          onChange={e => setQ(e.target.value)}
-          disabled={state !== 'ready'}
-        />
-        <button className="primary btn-sm" type="submit" disabled={state !== 'ready' || !q.trim()}>Ask</button>
-      </form>
+      </details>
     </aside>
   )
 }
