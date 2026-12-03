@@ -1,7 +1,9 @@
 // A member's profile: Space blocks, earned standing, proved identity, AitherNet node, connections.
 // AGPL-3.0-only.
 import { useEffect, useState } from 'react'
-import { profileAction } from '../api/helpers'
+import { ago, profileAction } from '../api/helpers'
+import { fetchPublicFeed, type PublicFeedItem } from '../api/public'
+import { fetchPublicSpaceProfile, forumThreadIdOf } from '../api/relay-public'
 import { loadImport } from './Import'
 import type { NetworkClient, Profile as P, ProfileResult } from '../api/types'
 import { Copilot, PROFILE_PLACE } from '../copilot/Copilot'
@@ -14,19 +16,44 @@ const GATE_TEXT: Record<string, string> = {
   error: 'Could not load this profile.',
 }
 
-export function ProfileView({ client, username, go, me = '' }: {
-  client: NetworkClient; username: string; go: (hash: string) => void; me?: string
+export function ProfileView({
+  client,
+  apiBase = 'https://api.aitherium.com',
+  username,
+  go,
+  me = '',
+  signIn,
+}: {
+  client: NetworkClient | null
+  apiBase?: string
+  username: string
+  go: (hash: string) => void
+  me?: string
+  signIn?: () => void
 }) {
   const [res, setRes] = useState<ProfileResult | null>(null)
+  const [activity, setActivity] = useState<PublicFeedItem[]>([])
   const [note, setNote] = useState('')
   const [copied, setCopied] = useState(false)
   useEffect(() => {
     let live = true
     setRes(null); setNote('')
-    client.profile(username).then(r => { if (live) setRes(r) })
+    const load = client ? client.profile(username) : fetchPublicSpaceProfile(apiBase, username)
+    load.then(r => { if (live) setRes(r) })
       .catch(() => { if (live) setRes({ gate: 'error' }) })
     return () => { live = false }
-  }, [client, username])
+  }, [client, apiBase, username])
+
+  useEffect(() => {
+    if (!apiBase) return
+    let live = true
+    const want = username.trim().toLowerCase()
+    fetchPublicFeed(apiBase).then(r => {
+      if (!live) return
+      setActivity(r.data.filter(i => i.author.replace(/^@/, '').toLowerCase() === want).slice(0, 8))
+    }).catch(() => { if (live) setActivity([]) })
+    return () => { live = false }
+  }, [apiBase, username])
 
   if (!res) {
     return (
@@ -46,6 +73,8 @@ export function ProfileView({ client, username, go, me = '' }: {
   const spacePublicUrl = `https://aitherium.com/spaces/${encodeURIComponent(p.username)}`
 
   const act = async () => {
+    if (action.kind === 'signin') { signIn?.(); return }
+    if (!client) { signIn?.(); return }
     if (action.kind === 'connect' || action.kind === 'accept') {
       const r = await client.connect(p.username)
       setNote(r.message)
@@ -93,9 +122,17 @@ export function ProfileView({ client, username, go, me = '' }: {
           </div>
 
           <div className="row wrap">
-            <button className="primary btn-sm" type="button" onClick={act} disabled={action.kind === 'pending' || action.kind === 'signin'}>
+            <button
+              className="primary btn-sm"
+              type="button"
+              onClick={act}
+              disabled={action.kind === 'pending' || (action.kind === 'signin' && !signIn)}
+            >
               {action.label}
             </button>
+            {p.relationship !== 'self' && action.kind !== 'message' && (
+              <a className="link btn-sm" href={`#/messages?to=${encodeURIComponent(p.username)}`}>Message</a>
+            )}
             <button className="ghost btn-sm" onClick={copyLink} type="button">{copied ? 'Copied!' : 'Copy link'}</button>
           </div>
         </div>
@@ -184,7 +221,40 @@ export function ProfileView({ client, username, go, me = '' }: {
         </ul>
       </section>
 
-      {client.mode === 'live' && (
+      {activity.length > 0 && (
+        <section className="pane-section" aria-label="Recent Forum and Relay activity">
+          <h2>Recent Forums &amp; Relay · {activity.length}</h2>
+          <ul className="rows">
+            {activity.map(item => {
+              const tid = forumThreadIdOf(item)
+              const room = item.source === 'relay' && item.channel ? item.channel.replace(/^#/, '') : ''
+              const href = tid
+                ? `#/forums/${encodeURIComponent(tid)}`
+                : room
+                  ? `#/messages/rooms/${encodeURIComponent(room)}`
+                  : item.url
+              const external = !tid && !room && Boolean(item.url)
+              return (
+                <li key={item.id} className="small">
+                  {href ? (
+                    <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}>
+                      <strong>{item.title || item.body.slice(0, 96)}</strong>
+                    </a>
+                  ) : (
+                    <strong>{item.title || item.body.slice(0, 96)}</strong>
+                  )}
+                  <span className="mono xs muted">
+                    {' · '}{item.source === 'forum' ? `Forum · ${item.channel}` : item.channel}
+                    {item.timestamp ? ` · ${ago(item.timestamp)}` : ''}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+
+      {client?.mode === 'live' && (
         <Copilot world={{ ...PROFILE_PLACE, name: `@${p.username}'s profile` }} client={client.world} me={me} />
       )}
     </article>

@@ -131,6 +131,9 @@ export function SpacesView({
                 {s.bio && <p className="dim small clamp">{s.bio}</p>}
                 <div className="post-foot" style={{ marginTop: 4 }}>
                   <a href={`#/u/${encodeURIComponent(s.username)}`}>View profile</a>
+                  {s.username !== me && (
+                    <a href={`#/messages?to=${encodeURIComponent(s.username)}`}>Message</a>
+                  )}
                   <a href={s.spaceUrl} target="_blank" rel="noopener noreferrer">Full Space ↗</a>
                 </div>
               </div>

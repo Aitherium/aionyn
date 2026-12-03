@@ -309,6 +309,8 @@ button:disabled:hover { background: transparent; border-color: var(--line); }
   color: var(--ink-2);
   font: inherit;
   cursor: pointer;
+  justify-content: flex-start;
+  align-self: flex-start;
   text-align: left;
 }
 .linkish:hover { background: transparent; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }

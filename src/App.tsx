@@ -176,15 +176,42 @@ export default function App() {
       )
     }
     if (route === '/network') return <NetworkView pulse={pulse} loading={pulseLoading} onRefresh={loadPulse} />
-    if (route === '/forums') return <ForumsView client={client} apiBase={API_BASE} signIn={signIn} />
+    if (route === '/forums' || route.startsWith('/forums/')) {
+      const threadId = route.startsWith('/forums/') ? decodeURIComponent(route.slice(8)) : ''
+      return (
+        <ForumsView
+          client={client}
+          apiBase={API_BASE}
+          token={token}
+          me={viewer?.username || ''}
+          initialThreadId={threadId}
+          signIn={signIn}
+          go={go}
+        />
+      )
+    }
     if (route === '/spaces') {
       return <SpacesView apiBase={API_BASE} go={go} me={viewer?.username || ''} signedIn={Boolean(client)} signIn={signIn} />
     }
     if (route === '/worlds') {
       return <WorldsView client={client} go={go} publicWorlds={publicWorlds} signIn={signIn} />
     }
-    if (route === '/messages') {
-      return <MessagesView client={client} initialTo={params.get('to') || ''} me={viewer?.username || ''} signIn={signIn} />
+    if (route === '/messages' || route.startsWith('/messages/')) {
+      const isRooms = route === '/messages/rooms' || route.startsWith('/messages/rooms/')
+      const room = route.startsWith('/messages/rooms/') ? decodeURIComponent(route.slice(16)) : ''
+      return (
+        <MessagesView
+          client={client}
+          apiBase={API_BASE}
+          token={token}
+          initialTo={params.get('to') || ''}
+          initialTab={isRooms ? 'rooms' : 'dms'}
+          initialRoom={room}
+          me={viewer?.username || ''}
+          signIn={signIn}
+          go={go}
+        />
+      )
     }
     if (route === '/import') return <ImportView />
 
@@ -221,33 +248,16 @@ export default function App() {
     }
 
     if (user) {
-      if (!client) {
-        return (
-          <section className="stack" aria-label="Sign in to view full profile">
-            <header className="stream-header">
-              <h1>@{user}</h1>
-              <a className="small dim" href="#/spaces">Spaces</a>
-            </header>
-            <div className="pane-section stack-sm">
-              <p className="dim">
-                Sign in with Aitherium to view @{user}&apos;s standing, Space blocks, and connection status.
-              </p>
-              <div className="row wrap">
-                <button className="primary" type="button" onClick={signIn}>Sign in with Aitherium</button>
-                <a
-                  className="link"
-                  href={`https://aitherium.com/spaces/${encodeURIComponent(user)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Open public Space on aitherium.com ↗
-                </a>
-              </div>
-            </div>
-          </section>
-        )
-      }
-      return <ProfileView client={client} username={user} go={go} me={viewer?.username || ''} />
+      return (
+        <ProfileView
+          client={client}
+          apiBase={API_BASE}
+          username={user}
+          go={go}
+          me={viewer?.username || ''}
+          signIn={signIn}
+        />
+      )
     }
 
     if (route === '/people') {

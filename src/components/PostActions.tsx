@@ -3,6 +3,7 @@
 // AGPL-3.0-only.
 import { useEffect, useState, type FormEvent } from 'react'
 import { ago } from '../api/helpers'
+import { forumThreadIdOf } from '../api/relay-public'
 import type { NetworkClient, ThreadReply } from '../api/types'
 import type { PostCardItem } from './PostCard'
 
@@ -51,6 +52,8 @@ export function PostActions({ item, social, readMore }: {
     window.setTimeout(() => setCopied(''), 2000)
   }
 
+  const forumId = item.source === 'forum' ? forumThreadIdOf(item) : ''
+  const forumHref = forumId ? `#/forums/${encodeURIComponent(forumId)}` : '#/forums'
   const anything = readMore || canReply || signInToReply || link || item.worldSlug || item.source === 'forum' || item.url
   if (!anything) return null
 
@@ -72,7 +75,7 @@ export function PostActions({ item, social, readMore }: {
         )}
         {item.worldSlug && <a href={`#/worlds/${encodeURIComponent(item.worldSlug)}`}>Open world</a>}
         {item.source === 'forum' && (
-          <a href="#/forums">
+          <a href={forumHref}>
             {replies !== undefined ? `${replies} repl${replies === 1 ? 'y' : 'ies'} · ` : ''}
             View in Forums
           </a>

@@ -48,8 +48,10 @@ export function LeftRail({
 }) {
   const activeFor = (match: string) => {
     if (match === '/') return route === '/'
+    if (match === '/forums') return route === '/forums' || route.startsWith('/forums/')
     if (match === '/worlds') return route === '/worlds' || route.startsWith('/worlds/') || route.startsWith('/w/')
     if (match === '/spaces') return route === '/spaces' || route.startsWith('/u/')
+    if (match === '/messages') return route === '/messages' || route.startsWith('/messages/')
     if (match === '/account') return route === '/account' || route.startsWith('/account/') || route === '/vault'
     return route === match
   }

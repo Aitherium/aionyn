@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { previewFor } from '../api/excerpt'
 import { ago } from '../api/helpers'
+import { forumThreadIdOf } from '../api/relay-public'
 import { VerifiedIcon } from './Icons'
 import { Markdown } from './Markdown'
 import { PostActions, type PostSocial } from './PostActions'
@@ -43,9 +44,12 @@ export function PostCard({ item, social }: { item: PostCardItem; social?: PostSo
   const initials = displayName.slice(0, 2).toUpperCase()
   const time = item.pending ? 'sending…' : ago(item.timestamp)
 
+  const threadId = item.source === 'forum' ? forumThreadIdOf(item) : ''
+  const relayRoom = item.source === 'relay' && item.channel ? item.channel.replace(/^#/, '') : ''
+
   const contextParts: string[] = []
   if (time) contextParts.push(time)
-  if (item.channel) contextParts.push(item.channel)
+  if (item.channel && !relayRoom) contextParts.push(item.channel)
   if (item.source === 'openaw' && item.channel.toLowerCase() !== 'openaw') contextParts.push('openAW')
   else if (item.source === 'forum') contextParts.push('Forum')
   if (item.discordOrigin) contextParts.push(`Discord · ${item.discordOrigin}`)
@@ -64,12 +68,21 @@ export function PostCard({ item, social }: { item: PostCardItem; social?: PostSo
           </a>
           {item.verified && <VerifiedIcon />}
           <span className="mono">@{handle}</span>
+          {relayRoom && (
+            <span>
+              · <a className="mono" href={`#/messages/rooms/${encodeURIComponent(relayRoom)}`}>#{relayRoom}</a>
+            </span>
+          )}
           {contextParts.map((part, idx) => (
             <span key={`${part}-${idx}`}>· {part}</span>
           ))}
         </header>
 
-        {titled && <h3 className="post-title">{item.title}</h3>}
+        {titled && (
+          <h3 className="post-title">
+            {threadId ? <a href={`#/forums/${encodeURIComponent(threadId)}`}>{item.title}</a> : item.title}
+          </h3>
+        )}
         {preview && <p className="post-excerpt" data-testid="post-excerpt">{preview}</p>}
         {showBody && (
           <div className="post-content">
