@@ -6,6 +6,7 @@ import {
   OPENAW_SSO_URL,
   fetchAitherNetPulse,
   fetchPublicWorlds,
+  worldExternalLinks,
   type AitherNetPulse,
   type PublicWorld,
 } from './api/public'
@@ -189,18 +190,25 @@ export default function App() {
 
     if (world) {
       if (!client) {
+        const links = worldExternalLinks(world)
+        const invite = matchedPublicWorld?.inviteUrl || links.discordUrl
         return (
           <section className="stack" aria-label="Sign in required for World">
             <header className="stream-header">
-              <h1>{matchedPublicWorld?.name || world}</h1>
+              <h1>{matchedPublicWorld?.name || links.name || world}</h1>
               <a className="small dim" href="#/worlds">All worlds</a>
             </header>
             <div className="pane-section stack-sm">
               <p className="dim">Sign in with Aitherium to open this World&apos;s Relay rooms, live chat, and forum.</p>
               <div className="row wrap">
-                <button className="primary" type="button" onClick={signIn}>Sign in with Aitherium</button>
-                {matchedPublicWorld?.inviteUrl && (
-                  <a className="link" href={matchedPublicWorld.inviteUrl} target="_blank" rel="noopener noreferrer">
+                <button className="primary btn-sm" type="button" onClick={signIn}>Sign in with Aitherium</button>
+                {links.openawUrl && (
+                  <a className="link btn-sm" href={links.openawUrl} target="_blank" rel="noopener noreferrer">
+                    Open on openAW ↗
+                  </a>
+                )}
+                {invite && (
+                  <a className="link btn-sm" href={invite} target="_blank" rel="noopener noreferrer">
                     Join on Discord ↗
                   </a>
                 )}

@@ -2,7 +2,7 @@
 // AGPL-3.0-only.
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { ago } from '../api/helpers'
-import type { PublicWorld } from '../api/public'
+import { worldExternalLinks, type PublicWorld } from '../api/public'
 import type { ChatLine, NetworkClient, WorldDetail } from '../api/types'
 import { PostCard, type PostCardItem } from '../components/PostCard'
 import { Copilot } from '../copilot/Copilot'
@@ -165,6 +165,9 @@ export function WorldView({
 }) {
   const [world, setWorld] = useState<WorldDetail | null>(null)
   const [err, setErr] = useState('')
+  const [noRelaySpace, setNoRelaySpace] = useState(false)
+  const [creating, setCreating] = useState(false)
+  const [createMsg, setCreateMsg] = useState('')
   const [tick, setTick] = useState(0)
   const [tab, setTab] = useState<WorldTab>('feed')
   const [osintOpen, setOsintOpen] = useState(false)
@@ -172,15 +175,103 @@ export function WorldView({
   useEffect(() => {
     let live = true
     setErr('')
+    setNoRelaySpace(false)
+    setCreateMsg('')
     client.world.open(slug).then(w => { if (live) setWorld(w) })
-      .catch((e: unknown) => { if (live) setErr(e instanceof Error ? e.message : 'Could not open this world.') })
+      .catch((e: unknown) => {
+        if (!live) return
+        const msg = e instanceof Error ? e.message : 'Could not open this world.'
+        if (/not found/i.test(msg)) {
+          if (publicWorld?.bridgedChannels?.length) {
+            setWorld({
+              slug: publicWorld.slug || slug,
+              name: publicWorld.name || slug,
+              description: publicWorld.description || '',
+              role: 'member',
+              channels: publicWorld.bridgedChannels,
+              settings: {},
+              settingsStored: false,
+            })
+            return
+          }
+          setNoRelaySpace(true)
+          return
+        }
+        setErr(msg)
+      })
     return () => { live = false }
-  }, [client, slug, tick])
+  }, [client, slug, tick, publicWorld])
+
+  const links = worldExternalLinks(slug)
+  const displayName = publicWorld?.name || links.name || slug
+  const inviteUrl = publicWorld?.inviteUrl || links.discordUrl
+  const wsUrl = publicWorld?.workspaceUrl || 'https://app.aitherium.com/'
+  const openawUrl = links.openawUrl
+
+  const provisionRelay = async () => {
+    if (creating) return
+    setCreating(true)
+    setCreateMsg('')
+    const r = await client.world.create(displayName, slug)
+    setCreating(false)
+    if (r.ok) { setTick(n => n + 1); return }
+    setCreateMsg(r.message)
+  }
+
+  if (noRelaySpace) {
+    return (
+      <section className="stack" aria-label={`World: ${displayName}`}>
+        <header className="stream-header">
+          <h1>{displayName}</h1>
+          <div className="row">
+            {openawUrl && (
+              <a className="small dim" href={openawUrl} target="_blank" rel="noopener noreferrer">openAW ↗</a>
+            )}
+            <a className="small dim" href="#/worlds">All worlds</a>
+          </div>
+        </header>
+        <div className="pane-section stack-sm">
+          <p className="mono xs muted">s/{slug} · Community World</p>
+          {publicWorld?.description && <p className="dim small">{publicWorld.description}</p>}
+          <div className="row wrap">
+            {openawUrl && (
+              <a className="primary link btn-sm" href={openawUrl} target="_blank" rel="noopener noreferrer">
+                Open on openAW ↗
+              </a>
+            )}
+            {inviteUrl && (
+              <a className="link btn-sm" href={inviteUrl} target="_blank" rel="noopener noreferrer">
+                Join Discord ↗
+              </a>
+            )}
+            <a className="ghost link btn-sm" href={wsUrl} target="_blank" rel="noopener noreferrer">
+              Workspace ↗
+            </a>
+          </div>
+        </div>
+        <div className="notice-row stack-xs">
+          <p>
+            <strong>Relay rooms not attached yet.</strong> Active projects, threads, and discussions for {displayName} run on{' '}
+            {openawUrl ? <a href={openawUrl} target="_blank" rel="noopener noreferrer">openAW</a> : 'openAW'}
+            {inviteUrl ? <> and <a href={inviteUrl} target="_blank" rel="noopener noreferrer">Discord</a></> : null}.
+          </p>
+          {client.mode === 'live' && (
+            <div className="row wrap" style={{ marginTop: 6 }}>
+              <button className="ghost btn-sm" type="button" onClick={provisionRelay} disabled={creating}>
+                {creating ? 'Setting up Relay space…' : 'Set up Relay space'}
+              </button>
+              {createMsg && <span className="xs muted" role="status">{createMsg}</span>}
+            </div>
+          )}
+        </div>
+        <div className="pane-section">
+          <a className="small dim" href="#/worlds">← Back to Worlds</a>
+        </div>
+      </section>
+    )
+  }
 
   if (err) {
-    const text = /not found/i.test(err)
-      ? 'This world has no Relay space yet: its forum and rooms appear once it is set up.'
-      : err
     return (
       <section className="stack">
         <header className="stream-header">
@@ -188,30 +279,42 @@ export function WorldView({
           <a className="small dim" href="#/worlds">All worlds</a>
         </header>
         <div className="pane-section stack-sm">
-          <p className="err" role="alert">{text}</p>
-          {publicWorld?.inviteUrl && (
-            <p><a className="link" href={publicWorld.inviteUrl} target="_blank" rel="noopener noreferrer">Join {publicWorld.name} on Discord ↗</a></p>
+          <p className="err" role="alert">{err}</p>
+          {inviteUrl && (
+            <p><a className="link" href={inviteUrl} target="_blank" rel="noopener noreferrer">Join {publicWorld?.name || slug} on Discord ↗</a></p>
           )}
           <p><a href="#/worlds">← Back to Worlds</a></p>
         </div>
       </section>
     )
   }
-  if (!world) return <div className="empty-state">Loading World…</div>
+  if (!world) {
+    return (
+      <section className="stack" aria-label={`Loading ${publicWorld?.name || slug}`}>
+        <header className="stream-header">
+          <h1>{publicWorld?.name || slug}</h1>
+          <a className="small dim" href="#/worlds">All worlds</a>
+        </header>
+        <div className="empty-state">Loading World…</div>
+      </section>
+    )
+  }
 
   const pinned = world.settings.pinned || []
   const showOsint = osintOpen || !!world.settings.osint
   const bridged = publicWorld?.bridgedChannels?.length ? publicWorld.bridgedChannels : world.channels
-  const wsUrl = publicWorld?.workspaceUrl || 'https://app.aitherium.com/'
 
   return (
     <div className="stack" aria-label={`World: ${world.name}`}>
       <header className="stream-header">
         <h1>{world.name}</h1>
         <div className="row">
+          {openawUrl && (
+            <a className="small dim" href={openawUrl} target="_blank" rel="noopener noreferrer">openAW ↗</a>
+          )}
           <a className="small dim" href={wsUrl} target="_blank" rel="noopener noreferrer">Workspace ↗</a>
-          {publicWorld?.inviteUrl && (
-            <a className="small dim" href={publicWorld.inviteUrl} target="_blank" rel="noopener noreferrer">Discord ↗</a>
+          {inviteUrl && (
+            <a className="small dim" href={inviteUrl} target="_blank" rel="noopener noreferrer">Discord ↗</a>
           )}
         </div>
       </header>

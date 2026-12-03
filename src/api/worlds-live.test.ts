@@ -64,6 +64,37 @@ describe('a world, live', () => {
     expect(safeLink('data:text/html,x')).toBeUndefined()
     expect(toOsint({ label: 'SHIP 1', type: 'ship', lat: 'x' }).lat).toBeUndefined()
   })
+
+  it('lists DMs via /v1/dms/partners and /v1/dms/<peer>, and sends via POST /v1/dms?nick=', async () => {
+    const { f, calls } = fake({
+      '/v1/dms/partners': { status: 200, body: { partners: [{ nick: 'aeon', timestamp: '2026-12-03T04:00:00Z' }] } },
+      '/v1/dms/aeon': {
+        status: 200,
+        body: {
+          messages: [
+            { id: 'm1', from_nick: 'aeon', to_nick: 'pip', content: 'hey from relay', timestamp: '2026-12-03T04:00:00Z' },
+          ],
+        },
+      },
+      '/v1/dms?nick=pip': { status: 200, body: { ok: true } },
+    })
+    const w = new LiveWorlds(api, 'tok', f, async () => 'pip')
+    const inbox = await w.dms()
+    expect(calls[0].url).toBe(`${api}/api/relay/v1/dms/partners?nick=pip`)
+    expect(calls[1].url).toBe(`${api}/api/relay/v1/dms/aeon?limit=15&nick=pip`)
+    expect(inbox).toEqual([
+      { id: 'm1', from: 'aeon', to: 'pip', body: 'hey from relay', timestamp: '2026-12-03T04:00:00Z' },
+    ])
+    const sent = await w.message('aeon', 'ping')
+    expect(sent.ok).toBe(true)
+    expect(calls[2].url).toBe(`${api}/api/relay/v1/dms?nick=pip`)
+  })
+
+  it('treats 405 Method Not Allowed on DM partners as an empty inbox instead of erroring', async () => {
+    const { f } = fake({ '/v1/dms/partners': { status: 405, body: { detail: 'Method Not Allowed' } } })
+    const w = new LiveWorlds(api, 'tok', f, async () => 'pip')
+    expect(await w.dms()).toEqual([])
+  })
 })
 
 describe('the member\'s worlds', () => {

@@ -10,6 +10,20 @@ type Fetch = typeof fetch
 
 export const OPENAW_SSO_URL = 'https://www.openaw.org/auth/aitherium/start'
 
+const KNOWN_WORLD_LINKS: Record<string, { name?: string; openawUrl?: string; discordUrl?: string }> = {
+  occupysaas: { name: 'Occupy SaaS', openawUrl: 'https://www.openaw.org/s/occupysaas', discordUrl: 'https://discord.gg/jZYA3r27tG' },
+  'occupy-saas': { name: 'Occupy SaaS', openawUrl: 'https://www.openaw.org/s/occupysaas', discordUrl: 'https://discord.gg/jZYA3r27tG' },
+  aitherium: { name: 'Aitherium Collective', openawUrl: 'https://www.openaw.org/s/aitherium', discordUrl: 'https://discord.gg/xMv9hHKkkh' },
+  openaw: { name: 'openAW', openawUrl: 'https://www.openaw.org/s/openaw', discordUrl: 'https://discord.gg/jQBzFWsbPG' },
+  wesyn: { name: 'Wesyn', openawUrl: 'https://www.openaw.org/s/wesyn', discordUrl: 'https://discord.gg/3SWYFzzBz4' },
+  eusyra: { name: 'Eusyra', openawUrl: 'https://www.openaw.org/s/eusyra', discordUrl: 'https://discord.gg/GMbqjgtGh7' },
+  aionyn: { name: 'Aionyn', openawUrl: 'https://www.openaw.org/s/aionyn', discordUrl: 'https://discord.gg/yqrNGtm2jG' },
+}
+
+export function worldExternalLinks(slug: string): { name?: string; openawUrl?: string; discordUrl?: string } {
+  return KNOWN_WORLD_LINKS[slug.trim().toLowerCase()] || {}
+}
+
 export interface PublicFeedItem {
   id: string
   source: 'relay' | 'forum' | 'openaw' | 'discord' | string
@@ -241,13 +255,15 @@ export function normalizeWorlds(raw: unknown): PublicWorld[] {
     if (!slug && !name) continue
     const discordObj = o.discord && typeof o.discord === 'object' && !Array.isArray(o.discord) ? (o.discord as Json) : null
     const guildName = str(o.guild_name ?? o.discord_guild ?? discordObj?.guild_name ?? discordObj?.name) || undefined
-    const inviteUrl = safeLink(o.invite_url ?? o.discord_invite ?? discordObj?.invite_url)
+    const finalSlug = slug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    const known = worldExternalLinks(finalSlug)
+    const inviteUrl = safeLink(o.invite_url ?? o.discord_invite ?? discordObj?.invite_url) || known.discordUrl
     const discordChannels = strList(discordObj?.bridged_channels ?? o.bridged_channels)
     const pubChannels = strList(o.public_channels ?? o.channels)
     const bridged = [...new Set([...discordChannels, ...pubChannels])]
-    const workspaceUrl = safeLink(o.workspace_url ?? o.relay_url) || 'https://app.aitherium.com/'
+    const workspaceUrl = safeLink(o.workspace_url ?? o.relay_url) || known.openawUrl || 'https://app.aitherium.com/'
     out.push({
-      slug: slug || name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      slug: finalSlug,
       name,
       kind: str(o.kind) || undefined,
       description: str(o.description ?? o.summary),

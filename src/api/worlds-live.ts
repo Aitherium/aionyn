@@ -187,26 +187,58 @@ export class LiveWorlds implements WorldClient {
   }
 
   async message(to: string, text: string): Promise<Outcome> {
-    const r = await this.call('/api/relay/v1/dms', { method: 'POST', body: JSON.stringify({ to_nick: to, content: text }) })
+    const nick = (await this.me()).trim()
+    const qs = nick ? `?nick=${encodeURIComponent(nick)}` : ''
+    const r = await this.call(`/api/relay/v1/dms${qs}`, {
+      method: 'POST', body: JSON.stringify({ to_nick: to, content: text }),
+    })
     return r.ok ? { ok: true, message: `Sent to @${to}.` } : { ok: false, message: await reason(r) }
   }
 
   async dms(): Promise<DirectMessage[]> {
-    const r = await this.call('/api/relay/v1/dms?limit=40')
+    const nick = (await this.me()).trim()
+    const partnerQs = nick ? `?nick=${encodeURIComponent(nick)}` : ''
+    const r = await this.call(`/api/relay/v1/dms/partners${partnerQs}`)
     if (!r.ok) {
-      if (r.status === 404) return []
+      if (r.status === 404 || r.status === 405) return []
       throw new Error(await reason(r))
     }
-    const d = await body<{ dms?: Json[]; messages?: Json[] }>(r)
-    const rows = d?.dms || d?.messages || []
-    return rows
-      .filter(m => m && typeof m === 'object' && typeof (m.content ?? m.body) === 'string')
-      .map((m, i) => ({
-        id: String(m.id ?? i),
-        from: String(m.from_nick ?? m.from ?? m.nick ?? m.sender ?? ''),
-        to: String(m.to_nick ?? m.to ?? m.recipient ?? ''),
-        body: String(m.content ?? m.body ?? ''),
-        timestamp: String(m.timestamp ?? m.created_at ?? ''),
-      }))
+    type PartnerRow = {
+      nick?: string
+      last_message?: { content?: string; timestamp?: string } | string | null
+      timestamp?: string
+    }
+    const d = await body<{ partners?: PartnerRow[] }>(r)
+    const partners = (d?.partners || []).filter(p => p && typeof p.nick === 'string' && p.nick.trim()).slice(0, 8)
+    if (!partners.length) return []
+
+    const groups = await Promise.all(partners.map(async p => {
+      const peer = p.nick!.trim()
+      const q = new URLSearchParams({ limit: '15' })
+      if (nick) q.set('nick', nick)
+      const mr = await this.call(`/api/relay/v1/dms/${encodeURIComponent(peer)}?${q}`).catch(() => null)
+      if (mr?.ok) {
+        const md = await body<{ messages?: Json[] }>(mr)
+        const rows = (md?.messages || [])
+          .filter(m => m && typeof m === 'object' && typeof (m.content ?? m.body) === 'string')
+          .map((m, i): DirectMessage => ({
+            id: String(m.id ?? `${peer}:${i}`),
+            from: String(m.from_nick ?? m.from ?? m.nick ?? m.sender ?? ''),
+            to: String(m.to_nick ?? m.to ?? m.recipient ?? ''),
+            body: String(m.content ?? m.body ?? ''),
+            timestamp: String(m.timestamp ?? m.created_at ?? ''),
+          }))
+        if (rows.length) return rows
+      }
+      const lm = p.last_message
+      const preview = typeof lm === 'string' ? lm : (typeof lm?.content === 'string' ? lm.content : '')
+      const ts = (typeof lm === 'object' && lm?.timestamp) ? lm.timestamp : (p.timestamp || '')
+      return preview ? [{ id: `partner:${peer}`, from: peer, to: nick || 'you', body: preview, timestamp: ts }] : []
+    }))
+
+    const seen = new Set<string>()
+    return groups.flat()
+      .filter(m => { if (seen.has(m.id)) return false; seen.add(m.id); return true })
+      .sort((a, b) => (a.timestamp < b.timestamp ? 1 : a.timestamp > b.timestamp ? -1 : 0))
   }
 }
