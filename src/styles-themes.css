@@ -1,0 +1,280 @@
+/* Aionyn Theme Packs & Nixmas Snow Layer — AGPL-3.0-only.
+ * Hairline editorial discipline across nixmas, frost, and hearth themes.
+ */
+
+[data-theme="nixmas"] {
+  --bg: #050a0c;
+  --paper: #081114;
+  --surface: #0d191d;
+  --surface-2: #13242a;
+  --line: rgba(214, 240, 248, 0.10);
+  --line-strong: rgba(214, 240, 248, 0.22);
+  --ink: #eef6f9;
+  --ink-2: #a5c0ca;
+  --ink-3: #6e8c98;
+  --accent: #f0c65a;
+  --accent-soft: rgba(240, 198, 90, 0.11);
+  --active: rgba(52, 211, 153, 0.13);
+  --cta-bg: #112a24;
+  --cta-ink: #f3faf7;
+  --cta-border: rgba(52, 211, 153, 0.45);
+  --cta-hover: #173a32;
+  --status-on: #34d399;
+  --status-off: #6e8c98;
+  --focus: #f0c65a;
+  --ok: #34d399;
+  --err: #f26b78;
+  --berry: #e84855;
+  color-scheme: dark;
+}
+
+[data-theme="nixmas"] .brand-tag {
+  border-color: rgba(232, 72, 85, 0.48);
+  background: rgba(232, 72, 85, 0.14);
+  color: #ffd3d7;
+}
+
+[data-theme="nixmas"] .stream-header,
+[data-theme="nixmas"] .rail-section,
+[data-theme="nixmas"] .signin-strip {
+  border-top-color: rgba(230, 245, 255, 0.22);
+}
+
+[data-theme="frost"] {
+  --bg: #060a12;
+  --paper: #09101c;
+  --surface: #0e1828;
+  --surface-2: #152338;
+  --line: rgba(186, 230, 253, 0.11);
+  --line-strong: rgba(186, 230, 253, 0.22);
+  --ink: #ecf5ff;
+  --ink-2: #9eb9d6;
+  --ink-3: #6885a6;
+  --accent: #7dd3fc;
+  --accent-soft: rgba(125, 211, 252, 0.10);
+  --active: rgba(125, 211, 252, 0.14);
+  --cta-bg: #12243b;
+  --cta-ink: #eef7ff;
+  --cta-border: rgba(125, 211, 252, 0.42);
+  --cta-hover: #19314f;
+  --status-on: #6ee7b7;
+  --status-off: #6885a6;
+  --focus: #7dd3fc;
+  --ok: #6ee7b7;
+  --err: #fda4af;
+  color-scheme: dark;
+}
+
+[data-theme="hearth"] {
+  --bg: #0c0806;
+  --paper: #120c09;
+  --surface: #19120e;
+  --surface-2: #241913;
+  --line: rgba(255, 218, 179, 0.10);
+  --line-strong: rgba(255, 218, 179, 0.22);
+  --ink: #faf2e9;
+  --ink-2: #c7b19b;
+  --ink-3: #8e7660;
+  --accent: #f5a642;
+  --accent-soft: rgba(245, 166, 66, 0.11);
+  --active: rgba(245, 166, 66, 0.14);
+  --cta-bg: #2b1d12;
+  --cta-ink: #fff4e6;
+  --cta-border: rgba(245, 166, 66, 0.45);
+  --cta-hover: #382517;
+  --status-on: #84cc8a;
+  --status-off: #8e7660;
+  --focus: #f5a642;
+  --ok: #84cc8a;
+  --err: #f08074;
+  color-scheme: dark;
+}
+
+/* Twinkling holiday garland (visible only in Nixmas theme) */
+.aionyn-garland {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 15px;
+  pointer-events: none;
+  z-index: 64;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  overflow: hidden;
+  border-top: 1px solid rgba(52, 211, 153, 0.28);
+}
+
+.aionyn-bulb {
+  position: relative;
+  width: 6px;
+  height: 8px;
+  margin-top: 2px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  animation: aionynTwinkle 3.2s ease-in-out infinite;
+}
+
+.aionyn-bulb::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 1px;
+  width: 4px;
+  height: 3px;
+  background: rgba(154, 175, 165, 0.55);
+  border-radius: 1px;
+}
+
+.aionyn-bulb.b-gold { background: #f4d06f; box-shadow: 0 1px 6px rgba(244, 208, 111, 0.65); animation-delay: 0s; }
+.aionyn-bulb.b-emerald { background: #34d399; box-shadow: 0 1px 6px rgba(52, 211, 153, 0.6); animation-delay: 0.8s; }
+.aionyn-bulb.b-berry { background: #f25c69; box-shadow: 0 1px 6px rgba(242, 92, 105, 0.65); animation-delay: 1.6s; }
+.aionyn-bulb.b-frost { background: #dceeff; box-shadow: 0 1px 6px rgba(220, 238, 255, 0.6); animation-delay: 2.4s; }
+
+@keyframes aionynTwinkle {
+  0%, 100% { opacity: 0.45; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(0.5px); }
+}
+
+/* Physics Snow Canvas */
+.aionyn-snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 65;
+}
+
+/* Editorial Theme Picker inside LeftRail */
+.theme-picker-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.theme-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-2);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.theme-menu-btn:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+.theme-popover {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  width: 210px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 7px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.46);
+  display: grid;
+  gap: 3px;
+  z-index: 120;
+}
+
+.theme-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px 5px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 2px;
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+
+.theme-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.theme-opt:hover {
+  background: var(--accent-soft);
+}
+
+.theme-opt[aria-pressed="true"] {
+  background: var(--active);
+  border-color: var(--accent);
+}
+
+.theme-opt-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.theme-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  flex: none;
+}
+
+.theme-swatch.sw-nixmas { background: #34d399; border-color: #e84855; }
+.theme-swatch.sw-frost { background: #7dd3fc; }
+.theme-swatch.sw-hearth { background: #f5a642; }
+.theme-swatch.sw-dark { background: #b8c6db; }
+.theme-swatch.sw-light { background: #f4f6f9; border-color: rgba(15, 23, 42, 0.35); }
+
+.theme-snow-controls {
+  display: flex;
+  gap: 5px;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.theme-snow-btn {
+  flex: 1;
+  padding: 4px 6px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.theme-snow-btn:hover {
+  border-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aionyn-bulb {
+    animation: none;
+    opacity: 0.9;
+  }
+}

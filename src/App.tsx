@@ -13,7 +13,9 @@ import {
 import type { NetworkClient, Viewer } from './api/types'
 import { AccountView } from './views/Account'
 import { DEFAULT_OIDC, authorizeUrl, handleCallback, readToken, signOut } from './auth/oidc'
-import { LeftRail, RightRail, type ThemeMode } from './components/ShellRails'
+import { LeftRail, RightRail, type SnowMode, type ThemeMode } from './components/ShellRails'
+import { SnowOverlay } from './components/SnowOverlay'
+import { VALID_THEME_MODES } from './components/ThemePicker'
 import { ForumsView } from './views/Forums'
 import { ImportView } from './views/Import'
 import { JobsView } from './views/Jobs'
@@ -27,6 +29,8 @@ import { WorldView } from './views/World'
 import { WorldsView } from './views/Worlds'
 
 const THEME_KEY = 'aionyn.theme'
+const SNOW_KEY = 'aionyn.snow'
+const SNOW_MODES: readonly SnowMode[] = ['heavy', 'gentle', 'off']
 
 const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env || {}
 export const API_BASE = env.VITE_WESYN_API_BASE ?? 'https://api.aitherium.com'
@@ -64,10 +68,22 @@ export const FAMILY_SITES: ReadonlyArray<readonly [string, string]> = [
 
 function readStoredTheme(): ThemeMode {
   try {
-    return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'
-  } catch {
-    return 'dark'
-  }
+    const q = new URLSearchParams(window.location.search).get('theme')?.trim().toLowerCase() || ''
+    if (VALID_THEME_MODES.has(q)) return q as ThemeMode
+  } catch { /* ignore */ }
+  try {
+    const saved = (localStorage.getItem(THEME_KEY) || '').trim().toLowerCase()
+    if (VALID_THEME_MODES.has(saved)) return saved as ThemeMode
+  } catch { /* ignore */ }
+  return 'dark'
+}
+
+function readStoredSnow(): SnowMode {
+  try {
+    const saved = (localStorage.getItem(SNOW_KEY) || '').trim().toLowerCase() as SnowMode
+    if (SNOW_MODES.includes(saved)) return saved
+  } catch { /* ignore */ }
+  return 'heavy'
 }
 
 function useHash(): [string, (h: string) => void] {
@@ -88,6 +104,8 @@ function useHash(): [string, (h: string) => void] {
 export default function App() {
   const [hash, go] = useHash()
   const [theme, setTheme] = useState<ThemeMode>(readStoredTheme)
+  const [snowMode, setSnowMode] = useState<SnowMode>(readStoredSnow)
+  const [shakeCount, setShakeCount] = useState(0)
   const [token, setToken] = useState<string | null>(() => readToken(sessionStorage))
   const [viewer, setViewer] = useState<Viewer | null>(null)
   const [authErr, setAuthErr] = useState('')
@@ -101,7 +119,13 @@ export default function App() {
     try { localStorage.setItem(THEME_KEY, theme) } catch { /* ignore storage restrictions */ }
   }, [theme])
 
-  const toggleTheme = () => setTheme(t => (t === 'dark' ? 'light' : 'dark'))
+  useEffect(() => {
+    try { localStorage.setItem(SNOW_KEY, snowMode) } catch { /* ignore */ }
+  }, [snowMode])
+
+  const toggleTheme = () => setTheme(t => (t === 'light' ? 'dark' : 'light'))
+  const cycleSnow = () => setSnowMode(m => SNOW_MODES[(SNOW_MODES.indexOf(m) + 1) % SNOW_MODES.length])
+  const shakeSnow = () => setShakeCount(c => c + 1)
 
   useEffect(() => {
     const search = window.location.search
@@ -303,13 +327,18 @@ export default function App() {
 
   return (
     <div className="app-frame">
+      <SnowOverlay theme={theme} snowMode={snowMode} shakeCount={shakeCount} />
       <div className="shell-grid">
         <LeftRail
           route={route}
           viewer={viewer}
           signedIn={Boolean(client)}
           theme={theme}
+          snowMode={snowMode}
           onToggleTheme={toggleTheme}
+          onSelectTheme={setTheme}
+          onCycleSnow={cycleSnow}
+          onShakeSnow={shakeSnow}
           signIn={signIn}
           signOut={leave}
         />

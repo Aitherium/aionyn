@@ -3,8 +3,9 @@ import type { AitherNetPulse, PublicWorld } from '../api/public'
 import { FALLBACK_CONNECTED_WORLDS, OPENAW_SSO_URL } from '../api/public'
 import type { Viewer } from '../api/types'
 import { BrandMark, MoonIcon, NavIcon, SunIcon } from './Icons'
+import { ThemePicker, type SnowMode, type ThemeMode } from './ThemePicker'
 
-export type ThemeMode = 'dark' | 'light'
+export type { SnowMode, ThemeMode }
 
 export const PRIMARY_NAV = [
   ['#/', 'Feed', '/'],
@@ -17,6 +18,7 @@ export const PRIMARY_NAV = [
 ] as const
 
 export const ECOSYSTEM_LINKS = [
+  { name: '25 Days of Nixmas', note: '❄ ↗', href: 'https://www.openaw.org/nixmas' },
   { name: 'openAW', note: 'SSO ↗', href: OPENAW_SSO_URL },
   { name: 'Developers', note: '↗', href: 'https://developer.aitherium.com/' },
   { name: 'Field Partners', note: '↗', href: 'https://www.openaw.org/partners' },
@@ -34,7 +36,11 @@ export function LeftRail({
   viewer,
   signedIn,
   theme,
+  snowMode,
   onToggleTheme,
+  onSelectTheme,
+  onCycleSnow,
+  onShakeSnow,
   signIn,
   signOut,
 }: {
@@ -42,7 +48,11 @@ export function LeftRail({
   viewer: Viewer | null
   signedIn: boolean
   theme: ThemeMode
+  snowMode: SnowMode
   onToggleTheme: () => void
+  onSelectTheme: (next: ThemeMode) => void
+  onCycleSnow: () => void
+  onShakeSnow: () => void
   signIn: () => void
   signOut: () => void
 }) {
@@ -109,15 +119,24 @@ export function LeftRail({
             <span>·</span>
             <a href="#/import" aria-current={route === '/import' ? 'page' : undefined}>Import</a>
           </div>
-          <button
-            className="theme-btn"
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            title={theme === 'dark' ? 'Light theme' : 'Dark theme'}
-          >
-            {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-          </button>
+          <div className="theme-picker-wrap">
+            <ThemePicker
+              theme={theme}
+              snowMode={snowMode}
+              onSelectTheme={onSelectTheme}
+              onCycleSnow={onCycleSnow}
+              onShakeSnow={onShakeSnow}
+            />
+            <button
+              className="theme-btn"
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+              title={theme === 'light' ? 'Dark theme' : 'Light theme'}
+            >
+              {theme === 'light' ? <MoonIcon /> : <SunIcon />}
+            </button>
+          </div>
         </div>
       </div>
     </aside>

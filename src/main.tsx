@@ -6,5 +6,6 @@ import './styles.css'
 import './styles-views.css'
 import './styles-account.css'
 import './styles-social.css'
+import './styles-themes.css'
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
