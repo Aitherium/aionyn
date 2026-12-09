@@ -4,7 +4,7 @@ import { SHOP_PACKS_URL, money, safeHttps, shortDate, type AccountApi } from '..
 import { ExtLink, Feedback, Loading, messageOf, useResource } from './shared'
 import { WalletStrip } from './Wallet'
 
-const PORTAL_RETURN_ORIGINS = ['https://aionyn.aitherium.com', 'https://aionyn.com', 'https://www.aionyn.com']
+const PORTAL_RETURN_ORIGINS = ['https://aionyn.com', 'https://www.aionyn.com', 'https://aionyn.aitherium.com']
 
 /** Where Stripe sends the member back: this site when it is an allowlisted origin. */
 export function portalReturnUrl(origin: string = window.location.origin): string {

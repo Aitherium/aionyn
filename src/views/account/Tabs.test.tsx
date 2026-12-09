@@ -144,7 +144,7 @@ describe('Account › Billing & Packs', () => {
     cleanup = m.unmount
     await click(button(m.container, 'Manage billing ↗'))
     expect(open).toHaveBeenCalledWith('https://billing.stripe.com/p/session/abc')
-    expect(JSON.parse(String(callsTo(f, 'POST', '/billing/portal')[0][1]!.body))).toEqual({ return_url: 'https://aionyn.aitherium.com/#/account/billing' })
+    expect(JSON.parse(String(callsTo(f, 'POST', '/billing/portal')[0][1]!.body))).toEqual({ return_url: 'https://aionyn.com/#/account/billing' })
     portal = { available: false, reason: null, url: null as unknown as string, handoff_url: HANDOFF.urls.billing }
     await click(button(m.container, 'Manage billing ↗'))
     expect(open).toHaveBeenLastCalledWith(HANDOFF.urls.billing)
@@ -152,7 +152,8 @@ describe('Account › Billing & Packs', () => {
 
   it('portal return URLs stay on Aionyn', () => {
     expect(portalReturnUrl('https://aionyn.com')).toBe('https://aionyn.com/#/account/billing')
-    expect(portalReturnUrl('http://localhost:5173')).toBe('https://aionyn.aitherium.com/#/account/billing')
+    expect(portalReturnUrl('https://aionyn.aitherium.com')).toBe('https://aionyn.aitherium.com/#/account/billing')
+    expect(portalReturnUrl('http://localhost:5173')).toBe('https://aionyn.com/#/account/billing')
   })
 
   it('a billing failure shows one error row and keeps the actions', async () => {

@@ -9,13 +9,13 @@
 export interface OidcConfig {
   issuer: string         // https://idp.aitherium.com/identity
   clientId: string       // aionyn-pages
-  redirectUri: string    // https://aionyn.aitherium.com/
+  redirectUri: string    // https://aionyn.com/
 }
 
 export const DEFAULT_OIDC: OidcConfig = {
   issuer: 'https://idp.aitherium.com/identity',
   clientId: 'aionyn-pages',
-  redirectUri: 'https://aionyn.aitherium.com/',
+  redirectUri: 'https://aionyn.com/',
 }
 
 const K_VERIFIER = 'aionyn.pkce.verifier'

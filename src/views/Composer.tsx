@@ -38,7 +38,7 @@ export function Composer({ client, rooms, onPosting, onPosted }: {
       if (!r.ok) { setErr(r.message); onPosted?.(false); return }
       let msg = r.message
       if (alsoShare && canShare) {
-        const s = await client.shareToLinkedIn(body, 'https://aionyn.aitherium.com/')
+        const s = await client.shareToLinkedIn(body, 'https://aionyn.com/')
         msg += ' ' + s.message
         setShare(await client.shareStatus().catch(() => share))
       }

@@ -84,7 +84,7 @@ export function ProfileView({
     else if (action.kind === 'edit') go('#/account/profile')
   }
   const copyLink = async () => {
-    const url = `https://aionyn.aitherium.com/#/u/${encodeURIComponent(p.username)}`
+    const url = `https://aionyn.com/#/u/${encodeURIComponent(p.username)}`
     try {
       await navigator.clipboard.writeText(url)
       setCopied(true)

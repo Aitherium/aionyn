@@ -14,7 +14,7 @@ export function loadImport(): ImportedProfile | null {
   catch { return null }
 }
 
-const INVITE = 'I am on Aionyn, the open network where reputation is earned: https://aionyn.aitherium.com/'
+const INVITE = 'I am on Aionyn, the open network where reputation is earned: https://aionyn.com/'
 
 export function ImportView() {
   const [data, setData] = useState<ImportedProfile | null>(null)
