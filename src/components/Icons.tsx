@@ -39,9 +39,23 @@ export function NavIcon({ name }: { name: string }) {
     case '/':
       return (
         <Svg>
+          <path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z" />
+          <circle cx="12" cy="11.5" r="1.75" />
+        </Svg>
+      )
+    case '/feed':
+      return (
+        <Svg>
           <path d="M4 6h16" />
           <path d="M4 12h16" />
           <path d="M4 18h10" />
+        </Svg>
+      )
+    case '/verify':
+      return (
+        <Svg>
+          <circle cx="12" cy="12" r="9" />
+          <path d="m8.5 12.5 2.25 2.25 4.75-5" />
         </Svg>
       )
     case '/forums':

@@ -76,10 +76,13 @@ describe('App routing & 3-column shell', () => {
     expect(container.querySelector('.hero-banner')).toBeNull()
     expect(container.querySelector('.pill')).toBeNull()
     expect(container.querySelector('.mini-stats')).toBeNull()
-    // Primary nav includes all 7 Phase 1 pillars and excludes fake Jobs.
-    for (const href of ['#/', '#/forums', '#/worlds', '#/spaces', '#/messages', '#/network', '#/account']) {
+    // Primary nav puts Vault & Builder Passport front-and-center and excludes fake Jobs.
+    for (const href of ['#/', '#/account', '#/verify', '#/spaces', '#/network', '#/worlds', '#/feed']) {
       expect(container.querySelector(`nav.rail-nav a[href="${href}"]`)).not.toBeNull()
     }
+    expect(container.querySelector('.stream-header h1')?.textContent).toBe('Vault & Passport')
+    expect(container.textContent).toContain('Personal Lockbox')
+    expect(container.textContent).toContain('Verified Builder Standing')
     expect(container.querySelector('nav.rail-nav a[href="#/jobs"]')).toBeNull()
     // Theme toggle defaults to dark and switches cleanly to light.
     expect(document.documentElement.dataset.theme).toBe('dark')
@@ -119,7 +122,16 @@ describe('App routing & 3-column shell', () => {
     }
   })
 
-  it('renders top-level #/forums, #/spaces, and #/network views cleanly when signed out', async () => {
+  it('renders top-level #/verify, #/feed, #/forums, #/spaces, and #/network views cleanly when signed out', async () => {
+    const verify = await renderAt('#/verify')
+    expect(verify.container.querySelector('.stream-header h1')?.textContent).toBe('Verify')
+    expect(verify.container.textContent).toContain('Builder Standing')
+    verify.unmount()
+
+    const feed = await renderAt('#/feed')
+    expect(feed.container.querySelector('.stream-header h1')?.textContent).toBe('Feed')
+    feed.unmount()
+
     const forums = await renderAt('#/forums')
     expect(forums.container.textContent).toContain('Forums & RFCs')
     forums.unmount()

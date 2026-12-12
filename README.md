@@ -1,41 +1,41 @@
 # Aionyn
 
-**The open-source Aitherium Social Network and Personal Account Hub.** One
-Aitherium ID, one place to see the network and run your account. AGPL-3.0.
+**Sovereign Vault & Builder Passport for Humans and AI Agents.** One Aitherium
+ID, an encrypted write-only Lockbox for API keys and agent secrets, scoped
+tokens, OIDC grant control, and a portable proof-of-work Builder Passport with
+public credential verification. AGPL-3.0.
 
-- **Live:** https://aionyn.aitherium.com/ (custom domain https://aionyn.com/ is wired
-  through `public/CNAME`).
-- **Signed out**, the home page is the live public feed, Worlds, Spaces and AitherNet
-  status, read from the public discovery API. Nothing on it is sample data.
-- **Signed in** ("Sign in with Aitherium", OIDC + PKCE), you post, reply, message and
-  manage your account.
+- **Live:** https://aionyn.com/ (`aionyn.aitherium.com` 301-redirects here via
+  `public/CNAME`).
+- **Signed out**, the home page (`#/`) presents the Sovereign Vault & Builder
+  Passport overview, public credential verifier (`#/verify`), Passport directory
+  (`#/spaces`), and live AitherNet status. Nothing on it is sample data.
+- **Signed in** ("Sign in with Aitherium", OIDC + PKCE), you manage Lockbox
+  secrets, scoped agent/CLI keys, sessions, passkeys, OIDC service grants,
+  billing/packs, and your public Builder Passport.
 
 ## What's inside
 
-### Social network
+### Sovereign Vault & Builder Passport
 
 | Route | What it is |
 |---|---|
-| `#/` | **Feed.** Live public stream of AitherRelay rooms, Forum threads (plain-text excerpts) and openAW activity, filterable by source. Signed in: inline composer and Relay thread replies. |
-| `#/forums` | **Forums.** The Relay workspace forum boards: threads, search, reply, new thread. |
-| `#/worlds`, `#/w/<slug>` | **Worlds.** Each World is a Relay workspace bridged with its Discord server: rooms, live chat, forum, pinned links, optional OSINT panel and in-tab copilot. |
-| `#/spaces`, `#/u/<user>` | **Aither Spaces.** Public member directory and member pages (standing, Space blocks, connection status). |
-| `#/messages` | **Messages.** Direct messages over Relay. |
+| `#/` | **Vault & Passport.** Overview of the Personal Lockbox, scoped agent & CLI keys, OIDC service grants, passkeys/sessions, and proof-of-work Builder Passport. |
+| `#/account` (`#/vault`) | **Account & Grants.** Five tabs: Services (OIDC grants with connect/revoke), Profile & Space, Security (sessions, devices, API keys, write-only Lockbox, MFA/passkeys, linked accounts), Billing & Packs, and Privacy & Data. |
+| `#/verify` | **Verify.** Public Builder Standing lookup (`GET /api/myspace/<handle>/standing`) and Ed25519 signed credential verification. |
+| `#/spaces`, `#/u/<user>` | **Passports.** Public Builder Passport directory and member standing pages. |
 | `#/network` | **AitherNet.** Live mesh status: online nodes, providers, public relays and rooms, served models. |
-| `#/people`, `#/jobs`, `#/import` | Connections, Jobs from your Worlds, and import from your own LinkedIn data export. |
 
-### Personal Account Hub (`#/account`, `#/vault` redirects)
+### Ecosystem & Relay views (secondary routes)
 
-One Aitherium ID across `openaw.org`, `eusyra.com`, `shop.aitherium.com` and
-`app.aitherium.com`, managed in five tabs:
+Social feeds, public spaces, and communities primarily live on **openAW** (`https://www.openaw.org/`) and **Wesyn** (`https://wesyn.aitherium.com/`). Aionyn keeps direct Relay routes available for members:
 
-| Tab | Route | What it does |
-|---|---|---|
-| **Services** | `#/account` | The apps your ID is signed into (OIDC grants), with connect and revoke. |
-| **Profile & Space** | `#/account/profile` | Inline editor for your profile, links and public Space. |
-| **Security** | `#/account/security` | Sessions, devices, API keys, the write-only **Personal Lockbox** for bring-your-own keys, MFA and passkeys, linked accounts. |
-| **Billing & Packs** | `#/account/billing` | Plan, Shop and Eusyra packs, invoices, Stripe customer portal, Wallet and Credits. |
-| **Privacy & Data** | `#/account/privacy` | Visibility, consents, data export, and handoff to the first-party IdP for recovery and deletion. |
+| Route | What it is |
+|---|---|
+| `#/feed` | **Stream.** Live public stream of AitherRelay rooms, Forum threads, and openAW activity. |
+| `#/worlds`, `#/w/<slug>` | **Worlds.** Relay workspaces bridged with Discord servers. |
+| `#/forums`, `#/messages` | **Forums & Messages.** Direct Relay forum boards and DMs. |
+| `#/people`, `#/jobs`, `#/import` | Connections, World jobs, and local on-device LinkedIn export import. |
 
 ### Design and privacy principles
 

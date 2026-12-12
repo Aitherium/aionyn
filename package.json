@@ -2,7 +2,7 @@
   "name": "aionyn",
   "private": true,
   "version": "0.1.0",
-  "description": "Aionyn: the open-source Aitherium Social Network and Personal Account Hub.",
+  "description": "Aionyn: Sovereign secret & identity vault and proof-of-work Builder Passport for humans and AI agents.",
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {

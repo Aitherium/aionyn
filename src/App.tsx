@@ -24,6 +24,8 @@ import { MessagesView } from './views/Messages'
 import { NetworkView } from './views/Network'
 import { ProfileView } from './views/Profile'
 import { SpacesView } from './views/Spaces'
+import { VaultHomeView } from './views/VaultHome'
+import { VerifyView } from './views/Verify'
 import { WelcomeView } from './views/Welcome'
 import { WorldView } from './views/World'
 import { WorldsView } from './views/Worlds'
@@ -312,15 +314,24 @@ export default function App() {
         )
     }
 
-    if (route === '/') {
+    if (route === '/verify' || route.startsWith('/verify/')) {
+      const pathHandle = route.startsWith('/verify/') ? decodeURIComponent(route.slice(8)) : ''
+      return <VerifyView apiBase={API_BASE} initialHandle={params.get('handle') || pathHandle} />
+    }
+
+    if (route === '/feed') {
       return client
         ? <FeedView client={client} apiBase={API_BASE} me={viewer?.username || ''} signIn={signIn} />
         : <WelcomeView signIn={signIn} apiBase={API_BASE} />
     }
 
+    if (route === '/') {
+      return <VaultHomeView viewer={viewer} signedIn={Boolean(client)} signIn={signIn} go={go} />
+    }
+
     return (
       <div className="pane-section">
-        <p className="err" role="alert">No such page. <a href="#/">Back to the feed</a></p>
+        <p className="err" role="alert">No such page. <a href="#/">Back to Vault</a></p>
       </div>
     )
   }

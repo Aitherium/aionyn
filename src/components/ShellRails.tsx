@@ -8,13 +8,13 @@ import { ThemePicker, type SnowMode, type ThemeMode } from './ThemePicker'
 export type { SnowMode, ThemeMode }
 
 export const PRIMARY_NAV = [
-  ['#/', 'Feed', '/'],
-  ['#/forums', 'Forums', '/forums'],
-  ['#/worlds', 'Worlds', '/worlds'],
-  ['#/spaces', 'Spaces', '/spaces'],
-  ['#/messages', 'Messages', '/messages'],
-  ['#/network', 'AitherNet', '/network'],
+  ['#/', 'Vault', '/'],
   ['#/account', 'Account', '/account'],
+  ['#/verify', 'Verify', '/verify'],
+  ['#/spaces', 'Passports', '/spaces'],
+  ['#/network', 'AitherNet', '/network'],
+  ['#/worlds', 'Worlds', '/worlds'],
+  ['#/feed', 'Stream', '/feed'],
 ] as const
 
 export const ECOSYSTEM_LINKS = [
@@ -58,6 +58,8 @@ export function LeftRail({
 }) {
   const activeFor = (match: string) => {
     if (match === '/') return route === '/'
+    if (match === '/feed') return route === '/feed'
+    if (match === '/verify') return route === '/verify' || route.startsWith('/verify/')
     if (match === '/forums') return route === '/forums' || route.startsWith('/forums/')
     if (match === '/worlds') return route === '/worlds' || route.startsWith('/worlds/') || route.startsWith('/w/')
     if (match === '/spaces') return route === '/spaces' || route.startsWith('/u/')
