@@ -5,6 +5,9 @@ interface StandingResponse {
   username?: string
   display_name?: string
   verified?: boolean
+  github?: string | { login?: string; username?: string; url?: string } | null
+  connections?: { count?: number; people?: unknown[] }
+  community?: { available?: boolean; reason?: string; points?: number; rank?: string }
   badges?: Array<{ id?: string; name?: string; label?: string; kind?: string; issued_at?: string }>
   verified_identities?: Array<{ provider?: string; login?: string; handle?: string }>
   contributions?: number
@@ -111,7 +114,15 @@ export function VerifyView({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       })
-      if (res.status === 404 || res.status === 501 || res.status === 503) {
+      const ct = (res.headers?.get('content-type') || '').toLowerCase()
+      if (
+        res.redirected ||
+        res.status === 307 ||
+        res.status === 404 ||
+        res.status === 501 ||
+        res.status === 503 ||
+        (ct && !ct.includes('application/json'))
+      ) {
         setCertErr('Public Ed25519 certificate verification endpoint is not enabled on this API node yet.')
         return
       }
@@ -179,19 +190,37 @@ export function VerifyView({
             <div className="stack-xs">
               <div className="section-bar">Passport record — @{checkedHandle}</div>
               <ul className="list-rows">
+                {standing.display_name && (
+                  <li className="kv-row">
+                    <span className="kv-label">Display name</span>
+                    <span className="kv-value">{standing.display_name}</span>
+                    <span className="kv-action">
+                      <a className="small" href={`#/u/${encodeURIComponent(checkedHandle)}`}>Open Passport →</a>
+                    </span>
+                  </li>
+                )}
                 <li className="kv-row">
                   <span className="kv-label">Status</span>
                   <span className="kv-value">
-                    {standing.verified ? 'Verified Builder Passport' : 'Unverified public passport'}
+                    {standing.verified ? 'Verified Builder Passport' : 'Public Builder Passport'}
                   </span>
                   <span className="kv-action">
-                    <a className="small" href={`#/u/${encodeURIComponent(checkedHandle)}`}>Open Passport →</a>
+                    {!standing.display_name && (
+                      <a className="small" href={`#/u/${encodeURIComponent(checkedHandle)}`}>Open Passport →</a>
+                    )}
                   </span>
                 </li>
                 {standing.tier && (
                   <li className="kv-row">
                     <span className="kv-label">Standing tier</span>
                     <span className="kv-value">{standing.tier}</span>
+                    <span className="kv-action" />
+                  </li>
+                )}
+                {typeof standing.connections?.count === 'number' && (
+                  <li className="kv-row">
+                    <span className="kv-label">Connections</span>
+                    <span className="kv-value dim">{standing.connections.count}</span>
                     <span className="kv-action" />
                   </li>
                 )}
@@ -207,11 +236,20 @@ export function VerifyView({
                 <li className="kv-row">
                   <span className="kv-label">Linked identities</span>
                   <span className="kv-value dim">
-                    {standing.verified_identities && standing.verified_identities.length > 0
-                      ? standing.verified_identities
-                          .map(i => `${i.provider || 'id'}:${i.login || i.handle || ''}`)
-                          .join(' · ')
-                      : 'None listed publicly'}
+                    {(() => {
+                      const ids: string[] = []
+                      if (standing.github) {
+                        const gh = typeof standing.github === 'string'
+                          ? standing.github
+                          : standing.github.login || standing.github.username || ''
+                        if (gh) ids.push(`github:${gh}`)
+                      }
+                      for (const i of standing.verified_identities || []) {
+                        const label = `${i.provider || 'id'}:${i.login || i.handle || ''}`
+                        if (!ids.includes(label)) ids.push(label)
+                      }
+                      return ids.length > 0 ? ids.join(' · ') : 'None listed publicly'
+                    })()}
                   </span>
                   <span className="kv-action" />
                 </li>

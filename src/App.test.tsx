@@ -137,7 +137,7 @@ describe('App routing & 3-column shell', () => {
     forums.unmount()
 
     const spaces = await renderAt('#/spaces')
-    expect(spaces.container.textContent).toContain('AitherSpaces Directory')
+    expect(spaces.container.textContent).toContain('Builder Passports')
     spaces.unmount()
 
     const net = await renderAt('#/network')

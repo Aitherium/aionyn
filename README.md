@@ -53,7 +53,7 @@ Social feeds, public spaces, and communities primarily live on **openAW** (`http
 ## Architecture
 
 ```
- browser: this app, static on GitHub Pages (aionyn.aitherium.com)
+ browser: this app, static on GitHub Pages (aionyn.com)
    |  "Sign in with Aitherium": OIDC code + PKCE (S256), public client `aionyn-pages`
    |    -> idp.aitherium.com/identity/oidc/authorize -> back to /?code&state
    |    -> POST /oidc/token with the verifier -> access token (sessionStorage, this tab)
@@ -76,8 +76,8 @@ Social feeds, public spaces, and communities primarily live on **openAW** (`http
 | `src/api/account.ts` | Account Hub client for `/api/aionyn/account/*`. |
 | `src/auth/oidc.ts` | PKCE sign-in, callback and sign-out. |
 
-The page holds no secret. The IdP accepts exactly one callback for `aionyn-pages`,
-`https://aionyn.aitherium.com/`; a fork on another origin must register its own client.
+The page holds no secret. The IdP accepts the registered callback for `aionyn-pages`,
+`https://aionyn.com/`; a fork on another origin must register its own client.
 More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
 [docs/linkedin-interop.md](docs/linkedin-interop.md),
 [docs/occupysaas-integrations.md](docs/occupysaas-integrations.md).

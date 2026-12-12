@@ -53,7 +53,7 @@ describe('Account signed out', () => {
   it.each([
     ['', 'openAW', 'Sign in to activate services'],
     ['profile', 'Display name & headline', 'Sign in to edit your name'],
-    ['security', 'Personal API keys', 'Sign in to review sessions'],
+    ['security', 'Scoped Agent & CLI keys', 'Sign in to review sessions'],
     ['billing', 'Order history', 'Sign in to see your plan'],
     ['privacy', 'Data export', 'Sign in to control visibility'],
   ])('tab "%s" shows a 1-row sign-in strip and a hairline overview, never an error', async (tab, overview, strip) => {

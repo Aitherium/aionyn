@@ -53,12 +53,15 @@ export function SpacesView({
   }
 
   return (
-    <section className="stack" aria-label="AitherSpaces directory">
+    <section className="stack" aria-label="Builder Passports directory">
       <header className="stream-header">
-        <h1>AitherSpaces Directory</h1>
-        <button className="linkish xs" type="button" onClick={() => setTick(n => n + 1)}>
-          Refresh
-        </button>
+        <h1>Builder Passports</h1>
+        <div className="row">
+          <a className="small dim" href="#/verify">Verify standing</a>
+          <button className="linkish xs" type="button" onClick={() => setTick(n => n + 1)}>
+            Refresh
+          </button>
+        </div>
       </header>
 
       <div className="pane-section stack-sm">

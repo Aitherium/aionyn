@@ -81,8 +81,9 @@ const CAPABILITIES: Record<Exclude<AccountTab, 'services'>, ReadonlyArray<readon
     ['Space links', 'The links and blocks shown on your AitherSpace.'],
   ],
   security: [
+    ['Personal Lockbox', 'Write-only encrypted vault for bring-your-own API keys and agent secrets.'],
+    ['Scoped Agent & CLI keys', 'Create scoped keys for AI agents, scripts, and CLIs; revoke instantly.'],
     ['Active sessions', 'See every signed-in browser and revoke any of them.'],
-    ['Personal API keys', 'Create scoped keys for scripts and CLIs; revoke instantly.'],
     ['Passkeys & MFA', 'Phishing-resistant sign-in, managed on the Aitherium IdP.'],
     ['Linked accounts', 'GitHub, Discord, and openAW identities proved by sign-in.'],
   ],
