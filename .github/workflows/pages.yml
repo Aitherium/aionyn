@@ -20,7 +20,12 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: touch dist/.nojekyll
+      - run: |
+          for route in verify activation bundle; do
+            mkdir -p "dist/$route"
+            cp dist/index.html "dist/$route/index.html"
+          done
+          touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
   deploy:
